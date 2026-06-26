@@ -1,0 +1,14 @@
+# コンパイル生成物
+*.class
+
+# 実行時のログ・一時ファイル
+*.log
+*.pid
+*.out
+out*.txt
+input*.txt
+mock.log
+
+# OS / エディタ
+.DS_Store
+Thumbs.db
