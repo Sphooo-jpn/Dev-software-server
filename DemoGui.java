@@ -101,12 +101,41 @@ public class DemoGui {
     public static void main(String[] args) {
         String h = args.length >= 1 ? args[0] : "127.0.0.1";
         int p = args.length >= 2 ? Integer.parseInt(args[1]) : 8080;
+        // 引数なし＝ダブルクリック起動（配布版）。接続先をダイアログで聞く。
+        // スクリプトやテストから引数付きで起動した場合はダイアログを出さない。
+        if (args.length == 0) {
+            String input = (String) javax.swing.JOptionPane.showInputDialog(null,
+                    "サーバのアドレスを入力してください\n"
+                            + "（例: 192.168.10.5 ／ ポートも変えるなら 192.168.10.5:8080）\n"
+                            + "同じPCでサーバが動いているならこのままOK",
+                    "西早稲田おすすめスポット検索 — サーバへ接続",
+                    javax.swing.JOptionPane.QUESTION_MESSAGE, null, null, "127.0.0.1:8080");
+            if (input == null) {
+                return; // キャンセル＝起動しない
+            }
+            input = input.trim();
+            if (!input.isEmpty()) {
+                int colon = input.lastIndexOf(':');
+                if (colon > 0) {
+                    h = input.substring(0, colon).trim();
+                    try {
+                        p = Integer.parseInt(input.substring(colon + 1).trim());
+                    } catch (NumberFormatException e) {
+                        p = 8080;
+                    }
+                } else {
+                    h = input;
+                }
+            }
+        }
+        final String host = h;
+        final int port = p;
         try {
             UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
         } catch (Exception e) {
             // 標準のままでよい
         }
-        SwingUtilities.invokeLater(() -> new DemoGui(h, p).show());
+        SwingUtilities.invokeLater(() -> new DemoGui(host, port).show());
     }
 
     public DemoGui(String host, int port) {
