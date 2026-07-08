@@ -12,3 +12,6 @@ mock.log
 # OS / エディタ
 .DS_Store
 Thumbs.db
+
+# 実行時に生成される共有データ
+board-data.json

@@ -110,7 +110,7 @@ public class Recommender {
         int time = timeScore(margin);                                       // 最大25
         int bud = budgetScore(req.getBudget(), spot.getMinBudget());        // 最大15
         int atmo = atmosphereScore(req, spot);                              // 最大15
-        int io = indoorOutdoorScore(req.getPlace(), spot.getIndoorOutdoor());// 最大5
+        int io = indoorOutdoorScore(req.getPlace());                        // 最大5
         int travel = travelScore(spot.getOneWayMinutes());                  // 最大5
 
         int total = cat + time + bud + atmo + io + travel;
@@ -187,14 +187,22 @@ public class Recommender {
 
     /**
      * 屋内/屋外一致: 一致5 / 指定なし3 / 不一致0。
-     * 仕様書では足切りにしてもよいとあるが、ここでは「減点（不一致=0点）」にとどめ、
-     * 候補からは外さない（やさしめの判定）。
+     *
+     * 現在の Client が送る入力は freeTime / category / budget / atmosphere / companion の
+     * 5 項目で、place（室内/屋外）は送られてこない。またスポット側のマスタデータにも
+     * 屋内/屋外の情報は無い。そのため本項目は常に「指定なし＝3点」となる
+     * （全スポットに一律 3 点が入るだけで、順位には影響しない）。
+     *
+     * 仕様書の配点（満点100点）を保つため項目自体は残している。将来 place が送られて
+     * くるようになり、かつスポット側に屋内/屋外を持たせる場合は、引数に spotPlace を
+     * 追加して userPlace.equals(spotPlace) で 5/0 を判定すればよい。
      */
-    private int indoorOutdoorScore(String userPlace, String spotPlace) {
+    private int indoorOutdoorScore(String userPlace) {
         if (userPlace == null || userPlace.isBlank()) {
-            return 3; // 指定なし
+            return 3; // 指定なし（現状は常にこちら）
         }
-        return userPlace.equals(spotPlace) ? 5 : 0;
+        // place は送られてくるが照合すべきスポット側データが無いため、一致とは断定できず 0 点。
+        return 0;
     }
 
     /** 移動時間の短さ: 片道15分以内5 / 30分以内4 / 45分以内2 / それ超は1。 */
