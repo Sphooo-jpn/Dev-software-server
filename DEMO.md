@@ -57,6 +57,23 @@ powershell -ExecutionPolicy Bypass -File demo_gui.ps1 -Two   # GUI 2枚（A役/B
 5. 花子: 「行くのをやめる」→ 投票「空いていた」＋コメント投稿
    → 次郎: 「最新の情報に更新」で**花子の感想がレコードに出る**（⑤→②の循環）
 
+## 別のPCをクライアントにする（2台でのデモ・検証）
+
+サーバ役のPC（PC1）で `demo_gui.ps1` を起動し、ファイアウォールでポート8080を開けておく
+（`netsh advfirewall firewall add rule name="SpotServer 8080" dir=in action=allow protocol=TCP localport=8080`）。
+クライアント役のPC（PC2）は次のどちらかで接続する：
+
+- **★推奨：配布版**。Release **v6.1** の `SpotNavi-win64.zip` を展開して `SpotNavi.exe` を
+  ダブルクリック → 起動時のダイアログに **PC1のIPアドレス** を入力（Java も git も不要）。
+  https://github.com/Sphooo-jpn/Dev-software-server/releases/tag/v6.1
+- **ソースから**：`git clone -b v6` → `javac -encoding UTF-8 *.java` →
+  `powershell -ExecutionPolicy Bypass -File check_client.ps1 <PC1のIP>`
+  （起動しない典型原因を診断してからGUIを起動する）
+
+台本は上の「2枚並べの台本」と同じ（花子=PC1、次郎=PC2）。
+GUIだけ開き直すときは `demo_gui.ps1 -NoServer`（引数なしで打ち直すと「ポート8080が
+すでに使われている」と出るが、サーバが生きている証拠で故障ではない）。
+
 ## 一発自動デモ（CUI）
 
 ```powershell
